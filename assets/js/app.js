@@ -1,6 +1,15 @@
-import { ENDPOINT, ITEM_URL, MEMBERS_QUERY, parseMembers } from "./queries.js";
+import {
+  ENDPOINT,
+  ITEM_URL,
+  MEMBERS_QUERY,
+  FAMILY_PEOPLE_QUERY,
+  FAMILY_LINKS_QUERY,
+  parseMembers,
+  parseFamilies,
+} from "./queries.js";
 import { createMap } from "./map.js";
 import { decodeAreas, locate } from "./areas.js";
+import { renderFamilies } from "./families.js";
 
 const PAGE_SIZE = 24;
 const $ = (selector) => document.querySelector(selector);
@@ -47,6 +56,24 @@ async function loadMembers() {
     console.warn("Live SPARQL query failed, using the saved copy.", liveError);
     const saved = await getJSON("data/members.json");
     return { members: parseMembers(saved), source: "saved", fetched: saved.fetched };
+  }
+}
+
+/** Ask the Wikibase live for family relations; fall back to data/families.json. */
+async function loadFamiliesData() {
+  const sparql = (query) =>
+    getJSON(`${ENDPOINT}?query=${encodeURIComponent(query)}`, {
+      headers: { Accept: "application/sparql-results+json" },
+    });
+  try {
+    const [peopleJson, linksJson] = await Promise.all([sparql(FAMILY_PEOPLE_QUERY), sparql(FAMILY_LINKS_QUERY)]);
+    const data = parseFamilies(peopleJson, linksJson);
+    if (!data.people.length) throw new Error("empty family result");
+    return { ...data, source: "live" };
+  } catch (liveError) {
+    console.warn("Live family SPARQL query failed, using the saved copy.", liveError);
+    const saved = await getJSON("data/families.json");
+    return { ...parseFamilies(saved.people, saved.links), source: "saved", fetched: saved.fetched };
   }
 }
 
@@ -256,6 +283,33 @@ function showPlace(people) {
   card.hidden = false;
 }
 
+// ---- families -------------------------------------------------------------
+
+async function initFamilies() {
+  const status = $("#families-status");
+  const root = $("#families-root");
+  if (!root || !status) return;
+  try {
+    const data = await loadFamiliesData();
+    const summary = renderFamilies(root, data, {
+      canShowOnMap: (id) => Boolean(map && map.has(id)),
+      onShowOnMap: (id) => {
+        const member = members.find((m) => m.id === id);
+        if (member) showOnMap(member);
+      },
+    });
+    const origin =
+      data.source === "live"
+        ? "Live from the Semantic Lab Wikibase."
+        : `Saved copy${data.fetched ? " from " + new Date(data.fetched).toLocaleDateString("en-US", { dateStyle: "long" }) : ""}.`;
+    status.textContent = `${summary.familyCount} families · ${summary.peopleCount} people · ${origin}`;
+  } catch (error) {
+    console.error("Could not load family trees.", error);
+    status.textContent = "The family trees could not be loaded from the Semantic Lab Wikibase.";
+    status.classList.add("error");
+  }
+}
+
 // ---- presentations --------------------------------------------------------
 
 async function loadPresentations() {
@@ -289,6 +343,7 @@ async function loadPresentations() {
 
 async function start() {
   loadPresentations();
+  initFamilies();
   const status = $("#status");
   const basemapReady = getJSON("assets/data/basemap.json").catch((error) => {
     console.warn("Could not load the basemap.", error);
