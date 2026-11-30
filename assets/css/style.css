@@ -240,9 +240,9 @@ section { padding: 0 0 64px; scroll-margin-top: 16px; }
   height: 11px;
   background: var(--paper);
 }
-.legend-swatch.is-member { border: 2px solid var(--ink); }
-.legend-swatch.is-musician { border: 1px solid var(--ink); }
-.legend-swatch.is-connector { border: 1px dashed #777; background: #fafafa; }
+.legend-swatch.is-member { border: 2px solid var(--ink); background: var(--paper); }
+.legend-swatch.is-musician { border: 1.5px solid #8c7352; background: #f0e7d5; }
+.legend-swatch.is-connector { border: 1.5px dashed #998262; background: #f6f0e4; }
 .legend-line {
   display: inline-block;
   width: 22px;
@@ -327,16 +327,32 @@ section { padding: 0 0 64px; scroll-margin-top: 16px; }
 }
 .tree-node.is-member {
   border: 2px solid var(--ink);
+  background: var(--paper);
   padding: 8px 9px;
 }
+.tree-node.is-musician {
+  border: 1.5px solid #8c7352;
+  background: #f0e7d5;
+  padding: 8.5px 9.5px;
+}
 .tree-node.is-connector {
-  border: 1px dashed #7a7a7a;
-  background: #fafafa;
+  border: 1.5px dashed #998262;
+  background: #f6f0e4;
+  padding: 8.5px 9.5px;
+}
+.tree-node.is-musician .tree-node-meta,
+.tree-node.is-connector .tree-node-meta {
+  color: #5a4d3a;
 }
 .tree-node:hover {
   box-shadow: 3px 3px 0 var(--ink);
 }
-.tree-node.is-selected {
+.tree-node.is-musician:hover,
+.tree-node.is-connector:hover {
+  box-shadow: 3px 3px 0 #7a6446;
+}
+.tree-node.is-selected,
+.tree-node.is-selected:hover {
   background: var(--ink);
   color: var(--paper);
   border-style: solid;

@@ -32,6 +32,7 @@ SELECT ?item ?name
 WHERE {
   ?item wdt:P11 wd:${PROJECT_ITEM} ;      # part of project: Local 496
         wdt:P1 wd:Q1 ;                    # instance of: person
+        wdt:P65 wd:${UNION_ITEM} ;        # member of: American Federation of Musicians, Local 496
         rdfs:label ?name .
   FILTER(LANG(?name) = "en")
   OPTIONAL { ?item wdt:P57 ?ins . ?ins rdfs:label ?instrument . FILTER(LANG(?instrument) = "en") }

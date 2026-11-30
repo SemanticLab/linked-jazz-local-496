@@ -826,10 +826,10 @@ function buildDetailPanel(comp, person, { onClose, onSelectPerson, onShowOnMap, 
     .sort((a, b) => collator.compare(a.relation || "zzz", b.relation || "zzz") || collator.compare(comp.byId.get(a.relative)?.name || "", comp.byId.get(b.relative)?.name || ""));
 
   const roleSummary = person.local496
-    ? "Local 496 member"
+    ? "Local 496 directory member"
     : person.instruments.length
-      ? "Musician / singer"
-      : "Non-musician relative";
+      ? "Added from family research (not on union list) · musician / singer"
+      : "Added from family research (not on union list) · non-musician";
 
   const actionLinks = [
     h("a", { class: "link", href: ITEM_URL + person.id, target: "_blank", rel: "noopener noreferrer" }, `Wikibase (${person.id}) ↗`),
